@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -42,3 +45,13 @@ jobs:
         with:
           name: AquaUNI-apk
           path: AquaUNI.apk
+
+      - name: Publicar APK para descargar
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: AquaUNI v1.0.${{ github.run_number }}
+          body: "Descarga **AquaUNI.apk** e instalala en tu celular Android."
+          files: AquaUNI.apk
+          make_latest: true

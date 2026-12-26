@@ -137,7 +137,7 @@ class _PantallaAjustesState extends State<PantallaAjustes> {
               ),
               Switch(
                 value: p.notificaciones,
-                activeColor: Colors.black,
+                activeThumbColor: Colors.black,
                 activeTrackColor: C.lime,
                 onChanged: (v) {
                   p.notificaciones = v;
