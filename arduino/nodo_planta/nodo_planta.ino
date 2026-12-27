@@ -12,7 +12,7 @@ const int ADC_CORTO = 15;
 
 const bool RELE_ACTIVO_EN_ALTO = false;
 const bool USAR_NIVEL = true;
-const int NIVEL_CON_AGUA = LOW;
+const int NIVEL_CON_AGUA = HIGH;
 
 const int UMBRAL_BAJO = 35;
 const int UMBRAL_BAJO_CALOR = 40;
