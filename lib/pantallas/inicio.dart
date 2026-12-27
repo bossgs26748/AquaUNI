@@ -209,6 +209,10 @@ class _TarjetaSugerencia extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icono, color) = _estilo();
     final p = Planta.i;
+    final l = p.ultima;
+    final manual = l != null && !l.auto;
+    final bomba = l?.bomba ?? false;
+    final sinAgua = l?.sinAgua ?? false;
     return Tarjeta(
       color: color.withValues(alpha: 0.08),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -238,24 +242,28 @@ class _TarjetaSugerencia extends StatelessWidget {
           Text('Vuelve a medir en ${s.segundos ~/ 60}:${dos(s.segundos % 60)}',
               style: tx(12.5, w: FontWeight.w600, c: C.amber)),
         ],
-        if (s.conBotonRegar) ...[
+        if (manual && !bomba) ...[
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: C.water,
-                foregroundColor: Colors.black,
+                backgroundColor: s.conBotonRegar ? C.water : C.surface3,
+                foregroundColor: s.conBotonRegar ? Colors.black : C.water,
+                disabledBackgroundColor: C.surface3,
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
               ),
-              onPressed: p.comandoPendiente == null ? () => p.enviar('REGAR') : null,
-              icon: const Icon(Icons.water_drop_rounded),
-              label: Text('Regar ahora · 5 s', style: tx(15, w: FontWeight.w700, c: Colors.black)),
+              onPressed: p.comandoPendiente == null && !sinAgua ? () => p.enviar('REGAR') : null,
+              icon: Icon(sinAgua ? Icons.block_rounded : Icons.water_drop_rounded),
+              label: Text(sinAgua ? 'Sin agua en el tanque' : 'Regar',
+                  style: tx(15,
+                      w: FontWeight.w700,
+                      c: sinAgua ? C.muted : (s.conBotonRegar ? Colors.black : C.water))),
             ),
           ),
         ],
-        if (s.tipo == TipoSugerencia.regando) ...[
+        if (bomba) ...[
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -268,7 +276,7 @@ class _TarjetaSugerencia extends StatelessWidget {
               ),
               onPressed: () => p.enviar('PARAR'),
               icon: const Icon(Icons.stop_rounded),
-              label: Text('Detener bomba', style: tx(15, w: FontWeight.w700, c: C.red)),
+              label: Text('Parar riego', style: tx(15, w: FontWeight.w700, c: C.red)),
             ),
           ),
         ],

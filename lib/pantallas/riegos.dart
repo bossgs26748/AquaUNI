@@ -163,7 +163,7 @@ class _FilaRiego extends StatelessWidget {
                 style: tx(14.5, w: FontWeight.w700)),
             const SizedBox(height: 3),
             Text(
-                '${horaCorta(r.inicio)} · ${r.pulsos} ${r.pulsos == 1 ? 'pulso' : 'pulsos'} · ≈ $ml mL',
+                '${horaCorta(r.inicio)} · ${auto ? '${r.pulsos} ${r.pulsos == 1 ? 'pulso' : 'pulsos'}' : duracion(r.segundos)} · ≈ $ml mL',
                 style: tx(12.5, c: C.muted)),
           ]),
         ),

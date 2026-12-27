@@ -124,6 +124,7 @@ const _dias = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
 String dos(int v) => v.toString().padLeft(2, '0');
 String horaCorta(DateTime d) => '${dos(d.hour)}:${dos(d.minute)}';
+String duracion(int s) => s < 60 ? '$s s' : '${s ~/ 60} min ${dos(s % 60)} s';
 String fechaCorta(DateTime d) => '${_dias[d.weekday - 1]} ${d.day} ${_meses[d.month - 1]}';
 String diaSemana(DateTime d) => _dias[d.weekday - 1];
 

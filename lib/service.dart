@@ -297,8 +297,16 @@ class Planta extends ChangeNotifier {
           'Se regó 5 veces sin llegar al 60 %. Revisa la manguera o el goteo.');
     }
     if (l.bomba) {
+      if (l.auto) {
+        return Sugerencia(TipoSugerencia.regando, 'Regando ahora',
+            'La bomba está encendida · humedad ${l.hum} %.');
+      }
+      if (l.hum >= umbralAlto) {
+        return Sugerencia(TipoSugerencia.regando, 'Ya puedes parar',
+            'La tierra llegó a ${l.hum} %. Presiona Parar riego cuando quieras.');
+      }
       return Sugerencia(TipoSugerencia.regando, 'Regando ahora',
-          'La bomba está encendida · humedad ${l.hum} %.');
+          'Humedad ${l.hum} %, objetivo $umbralAlto %. La bomba sigue hasta que presiones Parar riego.');
     }
     if (l.auto) {
       if (l.estado == 'REMOJO') {
@@ -321,7 +329,7 @@ class Planta extends ChangeNotifier {
             segundos: remojoSeg - pasado);
       }
       if (l.hum >= umbralAlto) {
-        return Sugerencia(TipoSugerencia.parar, 'Listo, ya puedes parar',
+        return Sugerencia(TipoSugerencia.parar, 'Listo, ya está bien regada',
             'La tierra llegó a ${l.hum} %. No hace falta más agua.');
       }
       return Sugerencia(TipoSugerencia.otroRiego, 'Aún le falta agua',
@@ -407,10 +415,10 @@ class Planta extends ChangeNotifier {
     }
     _notifSugerir = quiereRegar;
 
-    final quiereParar = !l.auto && s.tipo == TipoSugerencia.parar;
+    final quiereParar = !l.auto && l.bomba && l.hum >= umbralAlto;
     if (quiereParar && !_notifParar) {
-      Notif.mostrar('Listo, ya puedes parar',
-          'La tierra llegó a ${l.hum} %. No hace falta más riego.');
+      Notif.mostrar('Ya puedes parar el riego',
+          'La tierra llegó a ${l.hum} %. Abre AquaUNI y presiona Parar riego.');
     }
     _notifParar = quiereParar;
 

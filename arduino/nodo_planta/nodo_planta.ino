@@ -17,9 +17,9 @@ const int NIVEL_CON_AGUA = HIGH;
 const int UMBRAL_BAJO = 35;
 const int UMBRAL_BAJO_CALOR = 40;
 const int UMBRAL_ALTO = 60;
-const int HUMEDAD_MAX_MANUAL = 85;
 const int MAX_PULSOS = 5;
 const unsigned long PULSO_MS = 5000;
+const unsigned long RIEGO_MANUAL_MAX_MS = 180000UL;
 const unsigned long REMOJO_MS = 120000UL;
 const unsigned long BLOQUEO_MS = 1800000UL;
 const unsigned long INTERVALO_MS = 2000;
@@ -178,7 +178,6 @@ void medir() {
   if (!sensorOk) alerta = AL_SENSOR;
   else if (!hayAgua()) alerta = AL_SIN_AGUA;
   else if (alerta == AL_SENSOR || alerta == AL_SIN_AGUA) alerta = AL_OK;
-  else if (alerta == AL_MUY_HUMEDO && humedadSuelo < HUMEDAD_MAX_MANUAL) alerta = AL_OK;
 }
 
 bool iniciarPulso(bool manual) {
@@ -188,11 +187,6 @@ bool iniciarPulso(bool manual) {
   }
   if (!hayAgua()) {
     alerta = AL_SIN_AGUA;
-    return false;
-  }
-  if (manual && sensorOk && humedadSuelo >= HUMEDAD_MAX_MANUAL) {
-    alerta = AL_MUY_HUMEDO;
-    enviarAhora = true;
     return false;
   }
   pulsoManual = manual;
@@ -213,7 +207,7 @@ void controlRiego() {
   }
 
   if (estado == REGANDO) {
-    if (transcurrido >= PULSO_MS) {
+    if (transcurrido >= (pulsoManual ? RIEGO_MANUAL_MAX_MS : PULSO_MS)) {
       bomba(false);
       if (pulsoManual) {
         pulsoManual = false;
@@ -259,13 +253,18 @@ void controlRiego() {
 
 void ejecutarComando(const char* cmd) {
   if (strcmp(cmd, "AUTO") == 0) {
+    if (pulsoManual) {
+      bomba(false);
+      pulsoManual = false;
+    }
     modoAuto = true;
     pulsos = 0;
     if (alerta == AL_LIMITE) alerta = AL_OK;
-    if (estado != REGANDO) cambiarEstado(REPOSO);
+    if (!bombaEncendida) cambiarEstado(REPOSO);
   } else if (strcmp(cmd, "MANUAL") == 0) {
     modoAuto = false;
-    if (estado == REGANDO && !pulsoManual) bomba(false);
+    bomba(false);
+    pulsoManual = false;
     pulsos = 0;
     if (alerta == AL_LIMITE) alerta = AL_OK;
     cambiarEstado(REPOSO);
