@@ -24,6 +24,8 @@ const unsigned long REMOJO_MS = 120000UL;
 const unsigned long BLOQUEO_MS = 1800000UL;
 const unsigned long INTERVALO_MS = 2000;
 const unsigned long ENVIO_MIN_MS = 300;
+const unsigned long DHT_CADA_MS = 4000;
+const byte DHT_FALLOS_MAX = 3;
 
 enum Estado : byte { REPOSO, REGANDO, REMOJO, BLOQUEO };
 enum Alerta : byte { AL_OK, AL_SENSOR, AL_SIN_AGUA, AL_LIMITE, AL_MUY_HUMEDO };
@@ -48,6 +50,8 @@ bool sensorOk = true;
 
 unsigned long contador = 0;
 unsigned long ultimaMedida = 0;
+unsigned long ultimaLecturaAire = 0;
+byte fallosAire = 0;
 unsigned long ultimoEnvio = 0;
 bool enviarAhora = false;
 int ultimoComando = 0;
@@ -115,7 +119,7 @@ bool leerDHT22(float &t, float &h) {
 
   pinMode(PIN_DHT, OUTPUT);
   digitalWrite(PIN_DHT, LOW);
-  delay(2);
+  delay(20);
 
   noInterrupts();
   pinMode(PIN_DHT, INPUT_PULLUP);
@@ -138,17 +142,35 @@ bool leerDHT22(float &t, float &h) {
   }
   if ((uint8_t)(b[0] + b[1] + b[2] + b[3]) != b[4]) return false;
 
-  h = ((b[0] << 8) | b[1]) * 0.1;
-  t = (((b[2] & 0x7F) << 8) | b[3]) * 0.1;
-  if (b[2] & 0x80) t = -t;
-  return h <= 100;
+  if (b[0] > 3) {
+    h = b[0] + b[1] * 0.1;
+    t = b[2] + (b[3] & 0x7F) * 0.1;
+    if (b[3] & 0x80) t = -t;
+  } else {
+    h = ((b[0] << 8) | b[1]) * 0.1;
+    t = (((b[2] & 0x7F) << 8) | b[3]) * 0.1;
+    if (b[2] & 0x80) t = -t;
+  }
+  return h > 0 && h <= 100;
 }
 
-void medir() {
-  if (!leerDHT22(temperatura, humedadAire)) {
+void medirAire() {
+  if (millis() - ultimaLecturaAire < DHT_CADA_MS && ultimaLecturaAire != 0) return;
+  ultimaLecturaAire = millis();
+  float t;
+  float h;
+  if (leerDHT22(t, h)) {
+    temperatura = t;
+    humedadAire = h;
+    fallosAire = 0;
+  } else if (++fallosAire >= DHT_FALLOS_MAX) {
     temperatura = NAN;
     humedadAire = NAN;
   }
+}
+
+void medir() {
+  medirAire();
   adcSuelo = leerSuelo();
   humedadSuelo = porcentajeSuelo(adcSuelo);
   sensorOk = adcSuelo > ADC_CORTO;
