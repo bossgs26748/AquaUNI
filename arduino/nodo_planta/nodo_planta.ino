@@ -1,7 +1,6 @@
-#include <Wire.h>
 #include <SoftwareSerial.h>
 
-const uint8_t DHT12_ADDR = 0x5C;
+const int PIN_DHT = 4;
 const int PIN_SUELO = A0;
 const int PIN_RELE = 7;
 const int PIN_NIVEL = 2;
@@ -99,22 +98,54 @@ int porcentajeSuelo(int adc) {
   return (int)constrain(p, 0, 100);
 }
 
-bool leerDHT12(float &t, float &h) {
-  Wire.beginTransmission(DHT12_ADDR);
-  Wire.write((uint8_t)0x00);
-  if (Wire.endTransmission() != 0) return false;
-  if (Wire.requestFrom(DHT12_ADDR, (uint8_t)5) != 5) return false;
-  uint8_t b[5];
-  for (int i = 0; i < 5; i++) b[i] = Wire.read();
+uint16_t duracionNivel(volatile uint8_t* puerto, uint8_t mascara, bool alto) {
+  uint16_t n = 0;
+  while (((*puerto & mascara) != 0) == alto) {
+    if (++n == 0xFFFF) return 0;
+  }
+  return n;
+}
+
+bool leerDHT22(float &t, float &h) {
+  uint8_t mascara = digitalPinToBitMask(PIN_DHT);
+  volatile uint8_t* puerto = portInputRegister(digitalPinToPort(PIN_DHT));
+  uint16_t bajo[40];
+  uint16_t alto[40];
+  bool ok = true;
+
+  pinMode(PIN_DHT, OUTPUT);
+  digitalWrite(PIN_DHT, LOW);
+  delay(2);
+
+  noInterrupts();
+  pinMode(PIN_DHT, INPUT_PULLUP);
+  delayMicroseconds(55);
+  if (duracionNivel(puerto, mascara, false) == 0 || duracionNivel(puerto, mascara, true) == 0) {
+    ok = false;
+  }
+  for (int i = 0; ok && i < 40; i++) {
+    bajo[i] = duracionNivel(puerto, mascara, false);
+    alto[i] = duracionNivel(puerto, mascara, true);
+    if (bajo[i] == 0 || alto[i] == 0) ok = false;
+  }
+  interrupts();
+  if (!ok) return false;
+
+  uint8_t b[5] = {0, 0, 0, 0, 0};
+  for (int i = 0; i < 40; i++) {
+    b[i / 8] <<= 1;
+    if (alto[i] > bajo[i]) b[i / 8] |= 1;
+  }
   if ((uint8_t)(b[0] + b[1] + b[2] + b[3]) != b[4]) return false;
-  h = b[0] + b[1] * 0.1;
-  t = b[2] + (b[3] & 0x7F) * 0.1;
-  if (b[3] & 0x80) t = -t;
-  return true;
+
+  h = ((b[0] << 8) | b[1]) * 0.1;
+  t = (((b[2] & 0x7F) << 8) | b[3]) * 0.1;
+  if (b[2] & 0x80) t = -t;
+  return h <= 100;
 }
 
 void medir() {
-  if (!leerDHT12(temperatura, humedadAire)) {
+  if (!leerDHT22(temperatura, humedadAire)) {
     temperatura = NAN;
     humedadAire = NAN;
   }
@@ -334,12 +365,11 @@ void setup() {
   pinMode(PIN_RELE, OUTPUT);
   pinMode(PIN_LED, OUTPUT);
   pinMode(PIN_NIVEL, INPUT_PULLUP);
+  pinMode(PIN_DHT, INPUT_PULLUP);
   bomba(false);
 
   Serial.begin(9600);
   radio.begin(9600);
-  Wire.begin();
-  Wire.setWireTimeout(3000, true);
   delay(2000);
 
   Serial.println("AquaUNI - nodo planta listo");
