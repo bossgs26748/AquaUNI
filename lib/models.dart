@@ -11,6 +11,7 @@ class Lectura {
   final String modo;
   final bool bomba;
   final String estado;
+  bool get regando => bomba || estado == 'REGANDO';
   final int pulsos;
   final String alerta;
   final bool sugerir;

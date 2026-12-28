@@ -19,7 +19,8 @@ class Planta extends ChangeNotifier {
   static final Planta i = Planta._();
 
   static const umbralAlto = 60;
-  static const remojoSeg = 120; // igual que REMOJO_MS del Arduino
+  static const remojoSeg = 30;
+  static const maxChorros = 15;
 
   // ---- configuracion ----
   String broker = 'broker.hivemq.com';
@@ -199,7 +200,7 @@ class Planta extends ChangeNotifier {
         ultimoPulso = DateTime.now();
         if (!l.auto) _sesionManual = true;
       }
-      if (!_bombaAntes && l.bomba && l.auto && notificaciones) {
+      if (!_bombaAntes && l.bomba && l.auto && l.pulsos == 0 && notificaciones) {
         Notif.mostrar('Riego automático', 'AquaUNI está regando tu planta (${l.hum} %).',
             importante: false);
       }
@@ -294,9 +295,9 @@ class Planta extends ChangeNotifier {
     }
     if (l.alerta == 'LIMITE') {
       return const Sugerencia(TipoSugerencia.alerta, 'Pausa de seguridad',
-          'Se regó 5 veces sin llegar al 60 %. Revisa la manguera o el goteo.');
+          'Se dieron ${Planta.maxChorros} chorros sin llegar al 60 %. Revisa la manguera o el sensor.');
     }
-    if (l.bomba) {
+    if (l.regando) {
       if (l.auto) {
         return Sugerencia(TipoSugerencia.regando, 'Regando ahora',
             'La bomba está encendida · humedad ${l.hum} %.');
@@ -306,12 +307,12 @@ class Planta extends ChangeNotifier {
             'La tierra llegó a ${l.hum} %. Presiona Parar riego cuando quieras.');
       }
       return Sugerencia(TipoSugerencia.regando, 'Regando ahora',
-          'Humedad ${l.hum} %, objetivo $umbralAlto %. La bomba sigue hasta que presiones Parar riego.');
+          'Humedad ${l.hum} %, objetivo $umbralAlto %. Chorros de 2 s hasta que presiones Parar riego.');
     }
     if (l.auto) {
       if (l.estado == 'REMOJO') {
         return Sugerencia(TipoSugerencia.auto, 'Repartiendo el agua',
-            'Pulso ${l.pulsos} de 5. El sistema volverá a medir en unos segundos.');
+            'Chorro ${l.pulsos} listo. Midiendo la humedad para ver si hace falta otro.');
       }
       return Sugerencia(
           TipoSugerencia.auto,
@@ -415,7 +416,7 @@ class Planta extends ChangeNotifier {
     }
     _notifSugerir = quiereRegar;
 
-    final quiereParar = !l.auto && l.bomba && l.hum >= umbralAlto;
+    final quiereParar = !l.auto && l.regando && l.hum >= umbralAlto;
     if (quiereParar && !_notifParar) {
       Notif.mostrar('Ya puedes parar el riego',
           'La tierra llegó a ${l.hum} %. Abre AquaUNI y presiona Parar riego.');
@@ -431,7 +432,7 @@ class Planta extends ChangeNotifier {
           Notif.mostrar('Revisa el sensor de suelo', 'Parece desconectado o fuera de la tierra.');
           break;
         case 'LIMITE':
-          Notif.mostrar('Pausa de seguridad', 'Se regó 5 veces sin llegar al 60 %. Revisa el goteo.');
+          Notif.mostrar('Pausa de seguridad', 'Se dieron $maxChorros chorros sin llegar al 60 %. Revisa la manguera o el sensor.');
           break;
       }
       _alertaAntes = l.alerta;

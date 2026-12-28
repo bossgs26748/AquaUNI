@@ -211,7 +211,7 @@ class _TarjetaSugerencia extends StatelessWidget {
     final p = Planta.i;
     final l = p.ultima;
     final manual = l != null && !l.auto;
-    final bomba = l?.bomba ?? false;
+    final bomba = l?.regando ?? false;
     final sinAgua = l?.sinAgua ?? false;
     return Tarjeta(
       color: color.withValues(alpha: 0.08),

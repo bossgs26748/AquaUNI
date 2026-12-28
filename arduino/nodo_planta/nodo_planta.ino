@@ -17,10 +17,11 @@ const int NIVEL_CON_AGUA = HIGH;
 const int UMBRAL_BAJO = 35;
 const int UMBRAL_BAJO_CALOR = 40;
 const int UMBRAL_ALTO = 60;
-const int MAX_PULSOS = 5;
+const int MAX_PULSOS = 15;
 const unsigned long PULSO_MS = 2000;
-const unsigned long RIEGO_MANUAL_MAX_MS = 180000UL;
-const unsigned long REMOJO_MS = 120000UL;
+const unsigned long MANUAL_CHORRO_MS = 2000;
+const unsigned long MANUAL_PAUSA_MS = 1000;
+const unsigned long REMOJO_MS = 2000;
 const unsigned long BLOQUEO_MS = 1800000UL;
 const unsigned long INTERVALO_MS = 2000;
 const unsigned long ENVIO_MIN_MS = 300;
@@ -198,7 +199,7 @@ bool iniciarPulso(bool manual) {
 void controlRiego() {
   unsigned long transcurrido = millis() - inicioEstado;
 
-  if (bombaEncendida && !hayAgua()) {
+  if ((bombaEncendida || pulsoManual) && !hayAgua()) {
     bomba(false);
     pulsoManual = false;
     alerta = AL_SIN_AGUA;
@@ -206,16 +207,24 @@ void controlRiego() {
     return;
   }
 
-  if (estado == REGANDO) {
-    if (transcurrido >= (pulsoManual ? RIEGO_MANUAL_MAX_MS : PULSO_MS)) {
+  if (estado == REGANDO && pulsoManual) {
+    if (bombaEncendida && transcurrido >= MANUAL_CHORRO_MS) {
       bomba(false);
-      if (pulsoManual) {
-        pulsoManual = false;
-        cambiarEstado(REPOSO);
-      } else {
-        pulsos++;
-        cambiarEstado(REMOJO);
-      }
+      inicioEstado = millis();
+      enviarAhora = true;
+    } else if (!bombaEncendida && transcurrido >= MANUAL_PAUSA_MS) {
+      bomba(true);
+      inicioEstado = millis();
+      enviarAhora = true;
+    }
+    return;
+  }
+
+  if (estado == REGANDO) {
+    if (transcurrido >= PULSO_MS) {
+      bomba(false);
+      pulsos++;
+      cambiarEstado(REMOJO);
     }
     return;
   }

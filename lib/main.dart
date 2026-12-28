@@ -89,7 +89,7 @@ class _PrincipalState extends State<Principal> {
       p.enviar('REGAR');
       return;
     }
-    if (l.bomba) {
+    if (l.regando) {
       p.enviar('PARAR');
       return;
     }
@@ -206,7 +206,7 @@ class _BarraInferior extends StatelessWidget {
               child: ListenableBuilder(
                 listenable: Planta.i,
                 builder: (context, _) {
-                  final regando = Planta.i.ultima?.bomba ?? false;
+                  final regando = Planta.i.ultima?.regando ?? false;
                   return GestureDetector(
                     onTap: alRegar,
                     child: AnimatedContainer(
