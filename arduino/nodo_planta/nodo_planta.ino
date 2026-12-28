@@ -27,6 +27,7 @@ const unsigned long INTERVALO_MS = 2000;
 const unsigned long ENVIO_MIN_MS = 300;
 const unsigned long DHT_CADA_MS = 4000;
 const byte DHT_FALLOS_MAX = 3;
+const unsigned long NIVEL_CONFIRMA_MS = 3000;
 
 enum Estado : byte { REPOSO, REGANDO, REMOJO, BLOQUEO };
 enum Alerta : byte { AL_OK, AL_SENSOR, AL_SIN_AGUA, AL_LIMITE, AL_MUY_HUMEDO };
@@ -53,6 +54,7 @@ unsigned long contador = 0;
 unsigned long ultimaMedida = 0;
 unsigned long ultimaLecturaAire = 0;
 byte fallosAire = 0;
+unsigned long ultimoConAgua = 0;
 unsigned long ultimoEnvio = 0;
 bool enviarAhora = false;
 int ultimoComando = 0;
@@ -77,7 +79,8 @@ void cambiarEstado(Estado nuevo) {
 
 bool hayAgua() {
   if (!USAR_NIVEL) return true;
-  return digitalRead(PIN_NIVEL) == NIVEL_CON_AGUA;
+  if (digitalRead(PIN_NIVEL) == NIVEL_CON_AGUA) ultimoConAgua = millis();
+  return millis() - ultimoConAgua < NIVEL_CONFIRMA_MS;
 }
 
 int umbralBajo() {
@@ -401,6 +404,7 @@ void setup() {
   Serial.begin(9600);
   radio.begin(9600);
   delay(2000);
+  ultimoConAgua = digitalRead(PIN_NIVEL) == NIVEL_CON_AGUA ? millis() : millis() - NIVEL_CONFIRMA_MS;
 
   Serial.println("AquaUNI - nodo planta listo");
   medir();
