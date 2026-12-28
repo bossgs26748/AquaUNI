@@ -307,7 +307,7 @@ class Planta extends ChangeNotifier {
             'La tierra llegó a ${l.hum} %. Presiona Parar riego cuando quieras.');
       }
       return Sugerencia(TipoSugerencia.regando, 'Regando ahora',
-          'Humedad ${l.hum} %, objetivo $umbralAlto %. Chorros de 1 s hasta que presiones Parar riego.');
+          'Humedad ${l.hum} %, objetivo $umbralAlto %. Chorros de 2 s hasta que presiones Parar riego.');
     }
     if (l.auto) {
       if (l.estado == 'REMOJO') {
