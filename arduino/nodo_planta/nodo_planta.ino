@@ -27,10 +27,10 @@ const unsigned long DHT_CADA_MS = 2000;
 const byte DHT_FALLOS_MAX = 3;
 const unsigned long NIVEL_CONFIRMA_MS = 3000;
 
-enum Estado : byte { REPOSO, REGANDO, REMOJO, BLOQUEO };
-enum Alerta : byte { AL_OK, AL_SENSOR, AL_SIN_AGUA, AL_LIMITE, AL_MUY_HUMEDO };
-const char* const NOMBRE_ESTADO[] = {"REPOSO", "REGANDO", "REMOJO", "BLOQUEO"};
-const char* const NOMBRE_ALERTA[] = {"OK", "SENSOR", "SIN_AGUA", "LIMITE", "MUY_HUMEDO"};
+enum Estado : byte { REPOSO, REGANDO, REMOJO };
+enum Alerta : byte { AL_OK, AL_SENSOR, AL_SIN_AGUA };
+const char* const NOMBRE_ESTADO[] = {"REPOSO", "REGANDO", "REMOJO"};
+const char* const NOMBRE_ALERTA[] = {"OK", "SENSOR", "SIN_AGUA"};
 
 SoftwareSerial radio(10, 11);
 
