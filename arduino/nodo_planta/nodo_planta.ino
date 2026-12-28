@@ -21,9 +21,9 @@ const unsigned long PULSO_MS = 500;
 const unsigned long MANUAL_CHORRO_MS = 500;
 const unsigned long MANUAL_PAUSA_MS = 2000;
 const unsigned long REMOJO_MS = 2000;
-const unsigned long INTERVALO_MS = 2000;
+const unsigned long INTERVALO_MS = 1000;
 const unsigned long ENVIO_MIN_MS = 300;
-const unsigned long DHT_CADA_MS = 4000;
+const unsigned long DHT_CADA_MS = 2000;
 const byte DHT_FALLOS_MAX = 3;
 const unsigned long NIVEL_CONFIRMA_MS = 3000;
 
