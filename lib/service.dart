@@ -20,7 +20,6 @@ class Planta extends ChangeNotifier {
 
   static const umbralAlto = 60;
   static const remojoSeg = 30;
-  static const maxChorros = 15;
 
   // ---- configuracion ----
   String broker = 'broker.hivemq.com';
@@ -293,10 +292,6 @@ class Planta extends ChangeNotifier {
       return const Sugerencia(TipoSugerencia.alerta, 'El balde está vacío',
           'Rellénalo con agua. La bomba no se encenderá sin agua.');
     }
-    if (l.alerta == 'LIMITE') {
-      return const Sugerencia(TipoSugerencia.alerta, 'Pausa de seguridad',
-          'Se dieron ${Planta.maxChorros} chorros sin llegar al 60 %. Revisa la manguera o el sensor.');
-    }
     if (l.regando) {
       if (l.auto) {
         return Sugerencia(TipoSugerencia.regando, 'Regando ahora',
@@ -307,7 +302,7 @@ class Planta extends ChangeNotifier {
             'La tierra llegó a ${l.hum} %. Presiona Parar riego cuando quieras.');
       }
       return Sugerencia(TipoSugerencia.regando, 'Regando ahora',
-          'Humedad ${l.hum} %, objetivo $umbralAlto %. Chorros de 1.5 s hasta que presiones Parar riego.');
+          'Humedad ${l.hum} %, objetivo $umbralAlto %. Chorros de 0.5 s cada 2 s hasta que presiones Parar riego.');
     }
     if (l.auto) {
       if (l.estado == 'REMOJO') {
@@ -430,9 +425,6 @@ class Planta extends ChangeNotifier {
           break;
         case 'SENSOR':
           Notif.mostrar('Revisa el sensor de suelo', 'Parece desconectado o fuera de la tierra.');
-          break;
-        case 'LIMITE':
-          Notif.mostrar('Pausa de seguridad', 'Se dieron $maxChorros chorros sin llegar al 60 %. Revisa la manguera o el sensor.');
           break;
       }
       _alertaAntes = l.alerta;

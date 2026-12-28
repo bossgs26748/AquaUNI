@@ -11,6 +11,7 @@ class PantallaAjustes extends StatefulWidget {
 }
 
 class _PantallaAjustesState extends State<PantallaAjustes> {
+  bool _avanzado = false;
   final p = Planta.i;
   late final broker = TextEditingController(text: p.broker);
   late final puerto = TextEditingController(text: p.puerto.toString());
@@ -66,7 +67,18 @@ class _PantallaAjustesState extends State<PantallaAjustes> {
                   punto: true,
                 ),
               ]),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
+              Text('La Pico W envía los datos a este servidor y la app los lee desde ahí.',
+                  style: tx(12.5, c: C.muted, h: 1.4)),
+              const SizedBox(height: 4),
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: C.muted, padding: EdgeInsets.zero),
+                onPressed: () => setState(() => _avanzado = !_avanzado),
+                icon: Icon(_avanzado ? Icons.expand_less_rounded : Icons.expand_more_rounded),
+                label: Text('Conexión avanzada', style: tx(13.5, w: FontWeight.w600, c: C.muted)),
+              ),
+              if (_avanzado) ...[
+              const SizedBox(height: 8),
               TextField(controller: broker, decoration: campo('Servidor MQTT')),
               const SizedBox(height: 10),
               TextField(
@@ -92,6 +104,7 @@ class _PantallaAjustesState extends State<PantallaAjustes> {
                       style: tx(14.5, w: FontWeight.w700, c: Colors.black)),
                 ),
               ),
+              ],
             ]),
           ),
           const SizedBox(height: 14),
@@ -149,7 +162,7 @@ class _PantallaAjustesState extends State<PantallaAjustes> {
           const SizedBox(height: 14),
           Tarjeta(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('AquaUNI 1.0', style: tx(15, w: FontWeight.w700)),
+              Text('AquaUNI 1.1', style: tx(15, w: FontWeight.w700)),
               const SizedBox(height: 6),
               Text(
                   'Sistema de riego automático con telemetría inalámbrica.\n'
